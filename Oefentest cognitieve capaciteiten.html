@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oefentest cognitieve capaciteiten</title>
+<meta name="claude:search" content="Oefentest voor de cognitieve capaciteitentest (CCT) met cijferpatronen, letterpatronen en woordrelaties in de vorm van een online toetsvenster met invulvakjes, een alfabetbalk en een tijdbalk van 90 seconden per vraag. Je kiest per onderdeel een vast niveau van 1 tot 5 of laat het niveau zich aanpassen, en ziet daarna je score en uitleg per vraag. Lijkt op een capaciteitentest of selectietoets, in donkerblauw met goud.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#0b1726);--card:light-dark(#fff,#12243a);--ink:light-dark(#0e1a2b,#eef2f8);--mut:light-dark(#55637a,#9fb0c8);--navy:#102a4c;--gold:#d99a2b;--ok:light-dark(#1d7a46,#5fd08f);--bad:light-dark(#b3261e,#ff8a80);--line:light-dark(#d9e0ea,#24405f);--btn2:light-dark(#102a4c,#e8b04b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:2px solid transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:#fff;padding:26px 0 28px}
+header h1{font-weight:300;font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 10px}
+header p{margin:0;color:#c9d6ea;max-width:66ch}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.chip{background:rgba(255,255,255,.1);padding:6px 12px;border-radius:99px;font-size:14px}
+</style>
+<header><div class="wrap">
+<h1>Oefentest cognitieve capaciteiten</h1>
+<p>Kies een onderdeel en een niveau van 1 tot 5, of kies Adaptief: dan wordt elke vraag moeilijker na een goed antwoord en makkelijker na een fout, tot je op je eigen maximum zit. Maximaal 90 seconden per vraag.</p>
+<div class="bar" id="status"></div>
+</div></header>
+
+<style>
+main{padding:22px 0 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.sets{display:grid;gap:12px}
+.set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center}
+.set b{font-size:19px;display:block}
+.set span{color:var(--mut);font-size:15px}
+.set.main{background:var(--navy);color:#fff;border-color:var(--navy)}
+.set.main span{color:#c9d6ea}
+.lvls{display:flex;gap:6px;flex-wrap:wrap}
+.lvls button{min-width:44px;padding:0 12px;background:var(--bg);color:var(--ink);border-color:var(--line);font-weight:600}
+.lvls button.ad{background:var(--gold);border-color:var(--gold);color:#111}
+.lvls button:hover{border-color:var(--gold)}
+.set.main .lvls button:not(.ad){background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25)}
+@media(max-width:640px){.set{grid-template-columns:1fr}}
+.types{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.types>span{color:var(--mut);margin-right:4px}
+.set.main .types>span{color:#c9d6ea}
+.tp{min-height:36px;padding:4px 12px;border-radius:99px;background:transparent;border:1.5px solid var(--line);color:var(--ink);font-size:14px;font-weight:600}
+.tp.on{background:var(--navy);border-color:var(--navy);color:#fff}
+:root[data-theme=dark] .tp.on,.tp.on{outline:0}
+.h2{font-size:15px;color:var(--mut);margin:22px 0 8px}
+.tips li{margin-bottom:6px}
+.note{color:var(--mut);font-size:14px;margin-top:20px}
+</style>
+
+<style>
+/* toetsvenster, zoals in de oefendocumenten */
+.tw{background:#fff;color:#1b1b1b;border:1px solid #cfcfcf;border-radius:4px;padding:14px 16px 24px;position:relative;font-family:Roboto,Arial,sans-serif}
+.inst{font-size:14px;color:#333;margin:0 0 18px;padding-right:150px;text-align:left}
+.inst.c{text-align:center;padding:0 40px}
+.tb{position:absolute;top:12px;right:14px;display:flex;align-items:center;gap:8px}
+.tb svg{width:20px;height:20px}
+.tb .tr{width:110px;height:7px;border:1px solid #cfcfcf;border-radius:4px;overflow:hidden;background:#f2f2f2}
+.tb .tr i{display:block;height:100%;background:#9bb3cf;transition:width .25s linear}
+.tb.low .tr i{background:#d9534f}
+@media(max-width:520px){.tb .tr{width:60px}.inst{padding-right:96px}}
+.stage{display:flex;justify-content:center;overflow-x:auto;padding:4px 0}
+.nrow{display:flex;gap:2px}
+.nc{width:50px;height:50px;background:#161616;color:#fff;display:grid;place-items:center;font-weight:600;font-size:16px;flex:none}
+.nc.e{background:transparent}
+.nc input,.lc input{width:38px;height:28px;text-align:center;font:600 16px Roboto,Arial,sans-serif;border:1px solid #888;border-radius:3px;background:#fff;color:#111;padding:0}
+.fill{color:var(--gold);font-weight:700}
+.nc .fill{color:#f2b84b}
+.groups{display:flex;gap:26px;flex-wrap:wrap;justify-content:center}
+.grp{display:grid;grid-template-columns:50px 50px;gap:2px}
+.dia{display:grid;grid-template-columns:repeat(7,46px);grid-auto-rows:42px;gap:3px}
+.dia .nc{width:46px;height:42px;font-size:15px}
+.doms{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+.dom{display:flex;flex-direction:column;gap:2px;border:3px solid #161616;background:#fff}
+.tclocks{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tclocks>div{display:flex;flex-direction:column;align-items:center}
+.tclocks small{font-size:13px;color:#555}
+.tck{width:180px;height:180px}
+.clk{width:260px;height:260px;flex:none}
+.cin{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px;font-size:14px;color:#333}
+.cin .nc{width:58px}
+.lrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.lc{width:34px;height:34px;border:1.5px solid #333;background:#fff;display:grid;place-items:center;font-size:17px;color:#111;flex:none}
+.lc input{width:28px;height:28px;border:none;text-transform:lowercase}
+.lcols{display:flex;gap:18px}
+.lcol{display:flex;flex-direction:column;gap:8px}
+.lring{position:relative;width:290px;height:290px;flex:none}
+.lring .pair{position:absolute;display:flex;flex-direction:column;gap:3px;transform:translate(-50%,-50%)}
+.lring .dot{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#c0392b;transform:translate(-50%,-50%)}
+.alpha{display:grid;grid-template-columns:repeat(26,minmax(0,20px));justify-content:center;margin:20px auto 0}
+.alpha span{background:#161616;color:#fff;font-size:11px;height:20px;display:grid;place-items:center;border-right:1px solid #555}
+.vt{display:grid;grid-template-columns:repeat(2,minmax(0,160px));gap:10px;justify-content:center;margin-bottom:16px}
+.vt div{background:#e4e4e4;padding:10px 8px 12px;text-align:center;font-weight:600;color:#333;border-radius:2px}
+.vt hr{border:0;border-top:1px solid #9bb3cf;margin:8px 6px}
+.vt .blank{min-height:1.5em}
+.vopts{display:flex;flex-direction:column;gap:6px;align-items:flex-start;width:max-content;margin:0 auto}
+.vo{display:flex;align-items:center;gap:8px;min-height:36px;padding:2px 12px 2px 8px;background:#fff;border:1px solid #ddd;border-radius:3px;color:#222;font-size:15px;font-weight:400}
+.vo::before{content:"";width:14px;height:14px;border:1.5px solid #777;border-radius:2px;background:#fff}
+.vo.sel{border-color:var(--gold)}
+.vo.sel::before{background:var(--gold);border-color:var(--gold)}
+.vo.ok{border:2px solid #1d7a46}.vo.ok::before{background:#1d7a46;border-color:#1d7a46}
+.vo.bad{border:2px solid #b3261e}
+.figs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.figs svg,.opt svg,.rv svg{width:72px;height:72px;background:#fff;border:1px solid #d9e0ea;border-radius:8px;flex:none}
+.qbox{width:72px;height:72px;border:2px dashed var(--gold);border-radius:8px;display:grid;place-items:center;font-size:28px;color:var(--gold);font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px;margin-top:16px}
+.opt{background:#f4f4f4;border:2px solid #ddd;display:flex;align-items:center;justify-content:center;gap:8px;color:#333}
+.opt.sel{border-color:var(--gold)}.opt.ok{border-color:#1d7a46}.opt.bad{border-color:#b3261e}
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.fb b.g{color:var(--ok)}.fb b.f{color:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{background:var(--navy);color:#fff;padding:10px 22px;font-weight:600}
+.btn2{background:transparent;color:var(--btn2);border-color:var(--btn2);padding:10px 20px;font-weight:600}
+</style>
+
+<style>
+.score{font-size:clamp(40px,9vw,64px);font-weight:300;line-height:1;margin:0}
+.sec{border-top:1px solid var(--line);padding:16px 0}
+.sec h3{margin:0 0 4px;font-size:19px}
+.sec p{margin:0 0 10px;color:var(--mut)}
+.steps{display:flex;align-items:flex-end;gap:3px;height:60px}
+.steps i{flex:1;max-width:22px;border-radius:3px 3px 0 0;background:var(--ok)}
+.steps i.x{background:var(--bad)}
+.legend{font-size:14px;color:var(--mut);margin-top:6px}
+.rv{border-top:1px solid var(--line);padding:14px 0}
+.rv small{color:var(--mut);display:block;margin-bottom:8px}
+.rv p{margin:10px 0 0}
+</style>
+<main><div class="wrap" id="app"></div></main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app'),status=$('#status');
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=o=>JSON.stringify(o);
+const LIMIT=90;
+const N=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+const p=n=>n<0?`(${n})`:`${n}`;
+const pm=d=>d<0?`− ${-d}`:`+ ${d}`;
+
+/* =================== CIJFERPATRONEN =================== */
+/* rij: laatste getal ontbreekt */
+const ROW={
+1:[()=>{const a=R(1,20),d=R(2,9),s=N(8,i=>a+i*d);return[s,`Het verschil is steeds +${d}. ${s[6]} + ${d} = ${s[7]}.`]},
+   ()=>{const a=R(55,99),d=R(2,7),s=N(8,i=>a-i*d);return[s,`Het verschil is steeds −${d}. ${s[6]} − ${d} = ${s[7]}.`]}],
+2:[()=>{const a=R(3,40),d=R(11,19),s=N(8,i=>a+i*d);return[s,`Het verschil is steeds +${d}. ${s[6]} + ${d} = ${s[7]}.`]},
+   ()=>{const a=R(1,3),s=N(8,i=>a*2**i);return[s,`Elk getal ×2. ${s[6]} × 2 = ${s[7]}.`]},
+   ()=>{const a=R(1,3),s=N(8,i=>a*2**(7-i));return[s,`Elk getal gedeeld door 2. ${s[6]} : 2 = ${s[7]}.`]},
+   ()=>{const a=R(10,24),d=-R(3,7),s=N(8,i=>a+i*d);return[s,`Het verschil is steeds ${d}, ook onder nul. ${s[6]} − ${-d} = ${s[7]}.`]}],
+3:[()=>{const a=R(1,10),d=R(2,4),k=pick([1,2]),s=[a];for(let i=0;i<7;i++)s.push(s[i]+d+i*k);return[s,`Kijk naar het verschil van het verschil: +${N(6,i=>d+i*k).join(', +')}, dus nu +${d+6*k}. ${s[6]} + ${d+6*k} = ${s[7]}.`]},
+   ()=>{const a=R(1,3),s=N(6,i=>a*3**i);return[s,`Elk getal ×3. ${s[4]} × 3 = ${s[5]}.`]},
+   ()=>{const o=R(0,3),c=pick([0,1,-1,2]),s=N(8,i=>(i+1+o)**2+c),t=c?` ${pm(c)}`:'';return[s,`Kwadraten${t}: ${1+o}×${1+o}${t}, ${2+o}×${2+o}${t}, … Volgende is ${8+o}×${8+o}${t} = ${s[7]}.`]},
+   ()=>{const f=shuffle(N(30,i=>(i+3)*2)).slice(0,4).sort((x,y)=>y-x),s=f.flatMap(x=>[x,x/2]);return[s,`Maak groepjes van twee. In elk groepje is het tweede getal de helft van het eerste. ${s[6]} : 2 = ${s[7]}.`]},
+   ()=>{const k=R(3,9),f=shuffle(N(40,i=>i+12)).slice(0,4),s=f.flatMap(x=>[x,x-k]);return[s,`Maak groepjes van twee. In elk groepje is het tweede getal ${k} minder. ${s[6]} − ${k} = ${s[7]}.`]}],
+4:[()=>{const a=R(1,9),d1=R(2,5),b=a+R(1,3),d2=R(2,5),s=N(8,i=>i%2?b+((i-1)/2)*d2:a+(i/2)*d1);return[s,`Twee rijen in één reeks. Plek 1, 3, 5, 7 gaan +${d1}; plek 2, 4, 6, 8 gaan +${d2}. ${s[5]} + ${d2} = ${s[7]}.`]},
+   ()=>{const a=R(1,3),b=a+R(1,3),s=[a,b,3*a,3*b,9*a,9*b,27*a,27*b];return[s,`Twee rijen in één reeks, allebei ×3. ${s[5]} × 3 = ${s[7]}.`]},
+   ()=>{const a=R(1,4),k=R(1,5),s=[a];for(let i=0;i<7;i++)s.push(i%2?s[i]+k:s[i]*2);return[s,`Om en om ×2 en +${k}. De laatste stap was ×2, dus nu +${k}: ${s[6]} + ${k} = ${s[7]}.`]},
+   ()=>{const a=R(1,9),d=R(1,2),s=N(8,i=>a+d*(2**i-1));return[s,`Het verschil verdubbelt: +${N(6,i=>d*2**i).join(', +')}, dus nu +${d*64}. ${s[6]} + ${d*64} = ${s[7]}.`]}],
+5:[()=>{const a=R(1,4),b=R(1,5),s=[a,b];for(let i=2;i<8;i++)s.push(s[i-1]+s[i-2]);return[s,`Elk getal is de som van de twee getallen ervoor. ${s[5]} + ${s[6]} = ${s[7]}.`]},
+   ()=>{const x=pick([2,3]),s=[x**16,x**8,x**4,x**2,x];return[s,`Let op het extreme getal: elk getal is het vorige maal zichzelf, maar dan achteruit. ${x}×${x} = ${x*x}, dus het antwoord is ${x}.`]},
+   ()=>{const a=R(2,3),k=R(1,4),s=[a];for(let i=0;i<7;i++)s.push(i%2?s[i]-k:s[i]*3);return[s,`Om en om ×3 en −${k}. De laatste stap was ×3, dus nu −${k}: ${s[6]} − ${k} = ${s[7]}.`]},
+   ()=>{const a=R(10,30),s=[a];for(let i=1;i<8;i++)s.push(s[i-1]+(i%2?i:-i));return[s,`Afwisselend erbij en eraf, telkens 1 meer: +1, −2, +3, −4, +5, −6, dus nu +7. ${s[6]} + 7 = ${s[7]}.`]},
+   ()=>{const o=R(0,1),s=N(7,i=>(i+1+o)**3);return[s,`Derde machten: ${1+o}×${1+o}×${1+o}, … Volgende is ${7+o}×${7+o}×${7+o} = ${s[6]}.`]}],
+};
+/* groepjes van drie: linksboven, rechtsboven, rechtsonder */
+const RULES={
+ plus:{f:(a,b)=>a+b,t:'linksboven + rechtsonder = rechtsboven',e:(a,b,c)=>`${p(a)} + ${p(b)} = ${c}`,inv:(a,c)=>c-a,ei:(a,b,c)=>`${c} − ${p(a)} = ${b}`},
+ min:{f:(a,b)=>a-b,t:'linksboven − rechtsonder = rechtsboven',e:(a,b,c)=>`${p(a)} − ${p(b)} = ${c}`},
+ maal:{f:(a,b)=>a*b,t:'linksboven × rechtsonder = rechtsboven',e:(a,b,c)=>`${p(a)} × ${p(b)} = ${c}`,inv:(a,c)=>c/a,ei:(a,b,c)=>`${c} : ${p(a)} = ${b}`},
+ maal1:{f:(a,b)=>a*b+1,t:'linksboven × rechtsonder + 1 = rechtsboven',e:(a,b,c)=>`${a} × ${b} + 1 = ${c}`},
+ dbl:{f:(a,b)=>(a+b)*2,t:'(linksboven + rechtsonder) × 2 = rechtsboven',e:(a,b,c)=>`(${p(a)} + ${p(b)}) × 2 = ${c}`},
+ kw:{f:(a,b)=>a*a-b,t:'linksboven × linksboven − rechtsonder = rechtsboven',e:(a,b,c)=>`${a} × ${a} − ${b} = ${c}`},
+};
+const nz=(a,b)=>{let v=0;while(!v)v=R(a,b);return v};
+const GRP={
+1:[{r:'plus',a:()=>R(1,9),b:()=>R(1,9)}],
+2:[{r:'maal',a:()=>R(2,9),b:()=>R(2,9)},{r:'min',a:()=>R(8,20),b:()=>R(1,7)}],
+3:[{r:'plus',a:()=>nz(-9,9),b:()=>nz(-9,9)},{r:'dbl',a:()=>R(1,9),b:()=>R(1,9)}],
+4:[{r:'maal',a:()=>R(2,9),b:()=>R(2,9),miss:'b'},{r:'maal1',a:()=>R(2,8),b:()=>R(2,8)},{r:'min',a:()=>nz(-9,9),b:()=>nz(-9,9)}],
+5:[{r:'kw',a:()=>R(2,7),b:()=>R(1,15)},{r:'maal',a:()=>nz(-9,9),b:()=>nz(-9,9)},{r:'plus',a:()=>nz(-12,12),b:()=>nz(-12,12),miss:'b'}],
+};
+function groups(l){
+  const g=pick(GRP[l]),rule=RULES[g.r],miss=g.miss||'c';
+  const gs=N(3,()=>{const a=g.a(),b=g.b();return{a,b,c:rule.f(a,b)}});
+  const L=gs[2],ans=miss==='c'?L.c:L.b;
+  const why=`In elk groepje: ${rule.t}. `+(miss==='c'?rule.e(L.a,L.b,L.c):`Rechtsonder ontbreekt, dus terugrekenen: ${rule.ei(L.a,L.b,L.c)}`)+'.';
+  return{view:'groups',gs,miss,ans:[ans],why};
+}
+/* spiegelen in een ruit: niveau bepaalt aantal cijfers en welke kant ontbreekt */
+function diamond(l){
+  const dig=[2,2,3,3,4][l-1],rev=n=>+String(n).split('').reverse().join('');
+  const rnd=()=>{let v='';for(let i=0;i<dig;i++)v+=R(1,9);return+v};
+  const left=N(5,rnd);if(dig===2&&Math.random()<.5)left[R(0,4)]=R(1,9)*11;
+  const top=R(0,9),bot=R(1,9)*11,pi=R(1,4),side=l===1||l===3?'r':l===2?'l':pick(['l','r']);
+  const ans=side==='r'?rev(left[pi]):left[pi];
+  return{view:'dia',top,bot,left,right:left.map(rev),pi,side,ans:[ans],why:`Spiegelen: hier wordt niet gerekend. Links en rechts op dezelfde hoogte staan elkaars spiegelbeeld: ${side==='r'?left[pi]:rev(left[pi])} wordt ${ans}.`};
+}
+/* =================== LETTERPATRONEN =================== */
+const A='abcdefghijklmnopqrstuvwxyz',lt=i=>A[((i%26)+26)%26];
+const MEAN={
+ m:{s:'jfmamjjasond',n:['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'],c:1,w:'maanden'},
+ d:{s:'mdwdvzz',n:['maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag','zondag'],c:1,w:'dagen van de week'},
+ t:{s:'etdvvzzant',n:['een','twee','drie','vier','vijf','zes','zeven','acht','negen','tien'],c:0,w:'getallen (tellen)'},
+ u:{s:'drmfslt',n:['do','re','mi','fa','sol','la','ti'],c:1,w:'muzieknoten'},
+};
+function meaning(kinds,steps){
+  const gcd=(x,y)=>y?gcd(y,x%y):x;
+  for(;;){
+    const k=MEAN[pick(kinds)],st=pick(steps),len=k.s.length,n=Math.abs(st)===1?7:6,as=Math.abs(st);
+    if(k.c&&len/gcd(as,len)<n)continue;
+    let a=R(0,len-1);if(!k.c){a=st<0?R((n-1)*as,len-1):R(0,len-1-(n-1)*as);if(a<0||a>=len)continue}
+    const ix=N(n,i=>((a+i*st)%len+len)%len);
+    if(!k.c&&ix.some((v,i)=>v!==a+i*st))continue;
+    const it=ix.map(i=>k.s[i]),last=ix[n-1];
+    const how=(st<0?', achteruit':'')+(as>1?`, telkens ${as-1} overgeslagen`:'');
+    return{view:'lrow',items:it.slice(0,-1),ans:[it[n-1]],why:`Betekenis: dit zijn de beginletters van de ${k.w}${how}: ${ix.slice(-3).map(i=>k.n[i]).join(', ')}. Dus “${it[n-1]}” van ${k.n[last]}.`};
+  }
+}
+const LET={
+1:[()=>{const d=pick([1,2]),a=R(0,12),ix=N(7,i=>a+i*d);return lrow(ix,1,`Telkens ${d} letter${d>1?'s':''} verder in het alfabet.`)},
+   ()=>meaning(['m','d'],[1])],
+2:[()=>{const d=pick([-1,-2,3]),a=R(0,25),ix=N(7,i=>a+i*d);return lrow(ix,1,`Telkens ${Math.abs(d)} letter${Math.abs(d)>1?'s':''} ${d<0?'terug':'verder'} in het alfabet (na de z begin je weer bij de a).`)},
+   ()=>meaning(['t','u','m'],[1]),
+   ()=>cols(R(0,25),1,R(0,25),2,'b',`Bovenste rij: steeds +1. Onderste rij: steeds +2.`)],
+3:[()=>{const dir=pick([1,-1]),a=R(0,25),ix=N(7,i=>a+dir*i*(i+1)/2);return lrow(ix,1,`De sprong wordt telkens 1 groter (${dir>0?'vooruit':'terug'}): 1, 2, 3, 4, 5, dus nu 6.`)},
+   ()=>meaning(['m','d','u'],[2,-1]),
+   ()=>{const k=R(2,4),m=-R(1,3);return cols(R(0,25),k,R(0,25),m,'t',`Bovenste rij: steeds +${k}. Onderste rij: steeds ${m}.`)}],
+4:[()=>{const k=R(2,4),m=-R(1,3);return cols(R(0,25),k,R(0,25),m,'tb',`Bovenste rij: steeds +${k}. Onderste rij: steeds ${m}.`)},
+   ()=>ring(R(0,25),i=>2*i,R(0,25),i=>i,5,`Buitenste letters (boven in elk vakje): steeds +2. Binnenste letters (onder): steeds +1. Na de z begin je weer bij de a.`),
+   ()=>{const a=R(0,25),b=R(0,25),d1=pick([1,2,3]),d2=-pick([1,2]),ix=N(8,i=>i%2?b+((i-1)/2)*d2:a+(i/2)*d1);return lrow(ix,2,`Twee rijen in één reeks: plek 1, 3, 5, 7 gaan +${d1}; plek 2, 4, 6, 8 gaan ${d2}.`)}],
+5:[()=>{const a=R(0,25),b=R(0,25);return colsF(i=>a+3*i,i=>b+i*(i+1)/2,`Bovenste rij: steeds +3. Onderste rij: de sprong wordt telkens 1 groter (+1, +2, +3, +4, dus nu +5).`)},
+   ()=>ring(R(0,25),i=>i*(i+1)/2,R(0,25),i=>-2*i,R(2,4),`Buitenste letters (boven): de sprong wordt telkens 1 groter (+1, +2, +3 …). Binnenste letters (onder): steeds −2.`),
+   ()=>meaning(['m','d','t'],[-2,-1,2])],
+};
+function lrow(ix,ask,why){const it=ix.map(lt),ans=it.slice(-ask);return{view:'lrow',items:it.slice(0,-ask),ans,why:`${why} Dus ${ans.join(' en ')}.`}}
+function cols(t0,dt,b0,db,miss,why){return colsF(i=>t0+i*dt,i=>b0+i*db,why,miss)}
+function colsF(ft,fb,why,miss='tb'){
+  const top=N(6,i=>lt(ft(i))),bot=N(6,i=>lt(fb(i)));
+  const ans=[];if(miss.includes('t'))ans.push(top[5]);if(miss.includes('b'))ans.push(bot[5]);
+  return{view:'lcols',top,bot,miss,ans,why:`${why} Dus ${ans.join(' en ')}.`};
+}
+function ring(o0,fo,i0,fi,mi,why){
+  const pairs=N(6,i=>[lt(o0+fo(i)),lt(i0+fi(i))]);
+  return{view:'lring',pairs,mi,ans:pairs[mi].slice(),why:`Lees met de klok mee vanaf boven. ${why} Dus ${pairs[mi].join(' en ')}.`};
+}
+
+/* =================== TYPES (strategieën), elk met niveau 1-5 =================== */
+const sg=d=>d<0?`−${-d}`:`+${d}`;
+const row=(s,why)=>({view:'row',items:s.slice(0,-1),ans:[s[s.length-1]],why});
+const diffs=(a,D)=>{const s=[a];D.forEach(d=>s.push(s[s.length-1]+d));return s};
+const T_NUM=[
+ {id:'verschil',n:'Het verschil',g:l=>{const[a,d]=[[R(1,20),R(2,9)],[R(50,99),-R(3,9)],[R(-12,12),pick([-1,1])*R(6,12)],[R(100,300),pick([-1,1])*R(13,29)],[R(-60,60),pick([-1,1])*R(17,49)]][l-1];const s=N(8,i=>a+i*d);return row(s,`Het verschil is steeds ${sg(d)}. ${s[6]} ${pm(d)} = ${s[7]}.`)}},
+ {id:'verschil2',n:'Verschil van het verschil',g:l=>{let a=R(1,10),D,t;
+   if(l===1){const d=R(1,3);D=N(7,i=>d+i);t='wordt telkens 1 groter'}
+   else if(l===2){const d=R(2,5);D=N(7,i=>d+2*i);t='wordt telkens 2 groter'}
+   else if(l===3){a=R(40,90);const d=R(10,16),k=pick([2,3]);D=N(7,i=>d-k*i);t=`wordt telkens ${k} kleiner (en kan onder nul gaan)`}
+   else if(l===4){a=R(1,30);const d=R(1,3);D=N(7,i=>d*2**i);t='verdubbelt telkens'}
+   else{const d=R(1,3);D=N(7,i=>d+i*(i+1)/2);t='groeit zelf met +1, +2, +3, +4 …'}
+   const s=diffs(a,D);return row(s,`Kijk naar het verschil tussen de getallen: ${D.slice(0,6).map(sg).join(', ')}. Dat verschil ${t}, dus nu ${sg(D[6])}. ${s[6]} ${pm(D[6])} = ${s[7]}.`)}},
+ {id:'maal',n:'Vermenigvuldigen of delen',g:l=>{let s,w;const up=(a,m,n)=>N(n,i=>a*m**i),dn=(a,m,n)=>N(n,i=>a*m**(n-1-i));
+   if(l===1){if(Math.random()<.5){s=up(R(1,15),2,7);w='Elk getal ×2.'}else{s=dn(R(1,15),2,7);w='Elk getal gedeeld door 2.'}}
+   else if(l===2){const r=R(0,2);if(r===0){s=up(R(1,9),3,6);w='Elk getal ×3.'}else if(r===1){s=dn(R(1,15),2,8);w='Elk getal gedeeld door 2.'}else{s=dn(R(1,9),3,6);w='Elk getal gedeeld door 3.'}}
+   else if(l===3){const m=pick([4,5,6]),r=Math.random()<.5;s=r?up(R(1,9),m,5):dn(R(1,9),m,5);w=r?`Elk getal ×${m}.`:`Elk getal gedeeld door ${m}.`}
+   else if(l===4){const a=R(1,9);if(Math.random()<.5){const m0=R(1,2);s=[a];for(let i=0;i<5;i++)s.push(s[i]*(m0+1+i));w=`De vermenigvuldiger wordt telkens 1 groter: ×${m0+1}, ×${m0+2}, ×${m0+3} …`}else{const[x,y]=pick([[2,3],[3,2]]);s=[a];for(let i=0;i<6;i++)s.push(s[i]*(i%2?y:x));w=`Om en om ×${x} en ×${y}.`}}
+   else{if(Math.random()<.5){s=up(R(4,20),3,6);w=`Elk getal ×3. Reken in stukjes, bijvoorbeeld ${s[4]} × 3 = ${s[5]}.`}else{s=up(R(1,15),-2,8);w='Elk getal ×−2: het wordt groter en wisselt steeds van plus naar min.'}}
+   return row(s,`${w} Antwoord: ${s[s.length-1]}.`)}},
+ {id:'machten',n:'Machten (kwadraten en derde machten)',g:l=>{let s,w;const o=R(0,12);
+   if(l===1){if(Math.random()<.6){s=N(7,i=>(i+1+o)**2);w=`Kwadraten: ${1+o}×${1+o}, ${2+o}×${2+o} … Volgende: ${7+o}×${7+o}`}else{const t=R(8,25);s=N(7,i=>(t-i)**2);w=`Kwadraten, aflopend: ${t}×${t}, ${t-1}×${t-1} … Volgende: ${t-6}×${t-6}`}}
+   else if(l===2){const c=pick([-3,-2,-1,1,2,3,5]);s=N(7,i=>(i+1+o)**2+c);w=`Kwadraten ${pm(c)}: ${1+o}×${1+o} ${pm(c)} … Volgende: ${7+o}×${7+o} ${pm(c)}`}
+   else if(l===3){const q=R(0,6),c=pick([0,0,1,-1,2,-2]);s=N(6,i=>(i+1+q)**3+c);w=`Derde machten${c?' '+pm(c):''}: ${1+q}×${1+q}×${1+q} … Volgende: ${6+q}×${6+q}×${6+q}${c?' '+pm(c):''}`}
+   else if(l===4){const r=R(0,3),q=R(1,15);if(r===0){s=N(7,i=>(i+q)**2+(i+q));w=`Kwadraat plus het getal zelf: n×n + n. Volgende: ${6+q}×${6+q} + ${6+q}`}else if(r===1){s=N(7,i=>(i+q)**2*2+1);w=`Twee keer een kwadraat plus 1: 2×n×n + 1. Volgende: 2×${6+q}×${6+q} + 1`}else if(r===2){const b=pick([1,3,5,7]);s=N(7,i=>(b+2*i)**2);w=`Kwadraten van de oneven getallen: ${b}×${b}, ${b+2}×${b+2} … Volgende: ${b+12}×${b+12}`}else{const b=R(1,5)*2;s=N(7,i=>(b+2*i)**2);w=`Kwadraten van de even getallen: ${b}×${b}, ${b+2}×${b+2} … Volgende: ${b+12}×${b+12}`}}
+   else{const r=R(0,3),q=R(1,6);if(r===0){s=N(6,i=>(i+q)**3-(i+q));w=`Derde macht min het getal zelf: n×n×n − n. Volgende: ${5+q}×${5+q}×${5+q} − ${5+q}`}else if(r===1){s=N(6,i=>(i+q)**3+(i+q));w=`Derde macht plus het getal zelf. Volgende: ${5+q}×${5+q}×${5+q} + ${5+q}`}else if(r===2){const t=R(13,25);s=N(7,i=>(t-i)**2-1);w=`Aflopende kwadraten min 1. Volgende: ${t-6}×${t-6} − 1`}else{const b=R(1,8);s=N(7,i=>2*(b+i)**2);w=`Twee keer een kwadraat: 2×n×n. Volgende: 2×${b+6}×${b+6}`}}
+   return row(s,`${w} = ${s[s.length-1]}.`)}},
+ {id:'extreem',n:'Extreem getal',g:l=>{
+   const opt=[[[2,0,3,2,25],[3,0,3,2,9]],[[2,0,4,2,12],[2,1,3,2,15],[2,-1,3,3,15]],[[2,0,5,2,3],[3,1,3,2,9],[3,-1,3,3,9],[2,1,4,2,9],[2,-1,4,3,9]],[[2,2,4,2,9],[2,-2,4,3,9],[3,2,3,2,9],[3,-2,3,3,9]],[[2,3,4,2,9],[2,-3,4,3,9],[3,3,3,2,8],[3,-3,3,3,8],[2,1,5,2,3]]][l-1];
+   for(;;){const[p,c,n,lo,hi]=pick(opt),x=R(lo,hi),f=[x];for(let i=1;i<n;i++)f.push(f[i-1]**p+c);if(f[n-1]>4e9||f.some(v=>v<=0))continue;const s=f.slice().reverse();
+   const op=p===2?`${x}×${x}`:`${x}×${x}×${x}`;
+   return row(s,`Extreem groot getal aan het begin: reken vanaf de kleine getallen aan het eind. Elk getal is het volgende getal ${p===2?'maal zichzelf':'tot de derde macht'}${c?` ${pm(c)}`:''}. Controle: ${op}${c?` ${pm(c)}`:''} = ${s[n-2]}. Dus het antwoord is ${x}.`)}}},
+ {id:'som',n:'Som van de twee vorige',g:l=>{let s,w;
+   if(l===1){s=[R(1,6),R(1,6)];w='Elk getal is de som van de twee getallen ervoor.'}
+   else if(l===2){s=[R(1,15),R(1,15)];w='Elk getal is de som van de twee getallen ervoor.'}
+   else if(l===3){s=[R(1,8),R(1,8)];w='Elk getal is de som van de twee getallen ervoor, plus 1.'}
+   else if(l===4){s=[R(0,3),R(1,3),R(1,4)];w='Elk getal is de som van de drie getallen ervoor.'}
+   else{s=[R(1,7),R(1,7)];w='Elk getal is het vorige getal plus 2× het getal daarvoor.'}
+   while(s.length<8){const n=s.length;s.push(l===3?s[n-1]+s[n-2]+1:l===4?s[n-1]+s[n-2]+s[n-3]:l===5?s[n-1]+2*s[n-2]:s[n-1]+s[n-2])}
+   const e=l===3?`${s[5]} + ${s[6]} + 1`:l===4?`${s[4]} + ${s[5]} + ${s[6]}`:l===5?`${s[6]} + 2×${s[5]}`:`${s[5]} + ${s[6]}`;
+   return row(s,`${w} ${e} = ${s[7]}.`)}},
+ {id:'tweerijen',n:'Twee rijen in één reeks',g:l=>{let A,B,wa,wb;const a=R(1,9),b=R(1,12);
+   if(l===1){const k=R(2,5),m=R(2,5);A=N(4,i=>a+i*k);B=N(4,i=>b+i*m);wa=`+${k}`;wb=`+${m}`}
+   else if(l===2){const k=R(2,6),m=R(2,6),b2=R(30,50);A=N(4,i=>a+i*k);B=N(4,i=>b2-i*m);wa=`+${k}`;wb=`−${m}`}
+   else if(l===3){const k=R(3,7),b2=R(1,4);A=N(4,i=>a+i*k);B=N(4,i=>b2*2**i);wa=`+${k}`;wb='×2'}
+   else if(l===4){const m=pick([2,3]),a2=R(1,5),b2=a2+R(1,4);A=N(4,i=>a2*m**i);B=N(4,i=>b2*m**i);wa=`×${m}`;wb=`×${m}`}
+   else{const o=R(1,4),b2=R(40,60),m=R(3,7);A=N(4,i=>(i+o)**2);B=N(4,i=>b2-i*m);wa='kwadraten';wb=`−${m}`}
+   const s=N(8,i=>i%2?B[(i-1)/2]:A[i/2]);
+   return row(s,`Twee rijen door elkaar. Plek 1, 3, 5, 7: ${A.join(', ')} (${wa}). Plek 2, 4, 6, 8: ${B.slice(0,3).join(', ')} (${wb}), dus nu ${B[3]}.`)}},
+ {id:'groepjes',n:'Groepjes maken',g:l=>{
+   if(l===5){const g=N(3,()=>{const x=R(2,9),y=R(2,9);return[x,y,x*y]});const s=g.flat();return row(s,`Maak groepjes van drie: in elk groepje is het derde getal het eerste × het tweede. ${s[6]} × ${s[7]} = ${s[8]}.`)}
+   const k=R(2,9),[f,t]=[[x=>x+k,`${k} meer`],[x=>x-k,`${k} minder`],[x=>x/2,'de helft'],[x=>x*3,'3× zo groot'],null][l-1];
+   const firsts=shuffle(N(40,i=>l===3?(i+3)*2:i+k+3)).slice(0,4);if(l===3)firsts.sort((x,y)=>y-x);
+   const s=firsts.flatMap(x=>[x,f(x)]);return row(s,`Maak groepjes van twee: elk groepje staat los van het volgende. Het tweede getal is steeds ${t} dan het eerste. Dus ${s[6]} → ${s[7]}.`)}},
+ {id:'spiegelen',n:'Spiegelen',g:l=>diamond(l)},
+ {id:'hoekjes',n:'Groepjes van drie in L-vorm',g:l=>groups(l)},
+ {id:'dubbel',n:'Vakjes met boven en onder',g:l=>domino(l)},
+];
+function zigzag(l){
+  const a=R(0,25),b=R(0,25);let P,Q,wp,wq;
+  if(l===1){P=N(6,i=>a+i);Q=N(6,i=>b+2*i);wp='+1';wq='+2'}
+  else if(l===2){P=N(6,i=>a+2*i);Q=N(6,i=>b-i);wp='+2';wq='−1'}
+  else if(l===3){P=N(6,i=>a+3*i);Q=N(6,i=>b-2*i);wp='+3';wq='−2'}
+  else if(l===4){P=N(6,i=>a-(i*(i+3))/2);Q=N(6,i=>b+4*i);wp='−2, −3, −4 …';wq='+4'}
+  else{P=N(6,i=>a-(i*(i+3))/2);Q=N(6,i=>b+5*i);wp='−2, −3, −4, −5 …';wq='+5'}
+  P=P.map(lt);Q=Q.map(lt);
+  const top=N(6,i=>i%2?Q[i]:P[i]),bot=N(6,i=>i%2?P[i]:Q[i]),miss=l<=2?'t':'tb';
+  const ans=miss==='t'?[top[5]]:[top[5],bot[5]];
+  return{view:'lcols',top,bot,miss,ans,why:`Lees zigzag tussen de rijen. Eén reeks begint linksboven en springt telkens naar de andere rij: ${P.join(', ')} (${wp}). De andere begint linksonder: ${Q.join(', ')} (${wq}). Dus ${ans.join(' en ')}.`};
+}
+const T_LET=[
+ {id:'alfabet',n:'Stappen in het alfabet',g:l=>{const a=R(0,25);
+   if(l===1){const d=pick([1,2]),b=R(0,25-6*d);return lrow(N(7,i=>b+i*d),1,`Telkens ${d} letter${d>1?'s':''} verder.`)}
+   if(l===2){const d=pick([-1,-2,3]);return lrow(N(7,i=>a+i*d),1,`Telkens ${Math.abs(d)} letter${Math.abs(d)>1?'s':''} ${d<0?'terug':'verder'} (na z weer a).`)}
+   if(l===3){const g=pick([1,-1]);return lrow(N(7,i=>a+g*i*(i+1)/2),1,`De sprong wordt telkens 1 groter (${g>0?'vooruit':'terug'}): 1, 2, 3, 4, 5, dus nu 6.`)}
+   if(l===4){const u=pick([3,4]),v=pick([1,2]),ix=[a];for(let i=1;i<7;i++)ix.push(ix[i-1]+(i%2?u:-v));return lrow(ix,1,`Om en om ${u} verder en ${v} terug.`)}
+   if(Math.random()<.5){const ix=[a];for(let i=0;i<6;i++)ix.push(ix[i]+2**i);return lrow(ix,1,'De sprong verdubbelt: 1, 2, 4, 8, 16, dus nu 32 (= 6 na een rondje alfabet).')}
+   const ix=[a];for(let i=0;i<6;i++)ix.push(ix[i]-(6-i));return lrow(ix,1,'Achteruit met steeds kleinere sprongen: 6, 5, 4, 3, 2, dus nu 1.')}},
+ {id:'betekenis',n:'Betekenis (maanden, dagen, tellen, muziek)',g:l=>meaning([['m','d','t','u'],['m','d','t','u'],['m','d','u'],['m','d','u'],['m','d','u']][l-1],[[1],[-1],[2,-2],[3,-3,5],[4,-4,5,-5]][l-1])},
+ {id:'tweerijen',n:'Twee rijen (boven en onder)',g:l=>{const a=R(0,25),b=R(0,25);
+   if(l===1)return cols(a,1,b,1,'b','Bovenste rij: steeds +1. Onderste rij: steeds +1.');
+   if(l===2){const k=R(2,4),m=-R(1,3);return cols(a,k,b,m,'b',`Bovenste rij: steeds +${k}. Onderste rij: steeds ${m}.`)}
+   if(l===3){const k=R(2,4),m=-R(1,3);return cols(a,k,b,m,'tb',`Bovenste rij: steeds +${k}. Onderste rij: steeds ${m}.`)}
+   if(l===4)return colsF(i=>a+3*i,i=>b+i*(i+1)/2,'Bovenste rij: steeds +3. Onderste rij: de sprong wordt telkens 1 groter (+1, +2, +3, +4, dus nu +5).');
+   return colsF(i=>a+i*(i+1)/2,i=>b-2**i+1,'Bovenste rij: sprong +1, +2, +3 … (nu +5). Onderste rij: terug met 1, 2, 4, 8 (nu 16).')}},
+ {id:'zigzag',n:'Zigzag tussen de rijen',g:l=>zigzag(l)},
+ {id:'ring',n:'Binnenste en buitenste ring',g:l=>{const o=R(0,25),i0=R(0,25);
+   if(l===1)return ring(o,i=>i,i0,i=>i,5,'Buitenste letters (boven): steeds +1. Binnenste letters (onder): steeds +1.');
+   if(l===2)return ring(o,i=>2*i,i0,i=>i,5,'Buitenste letters (boven): steeds +2. Binnenste letters (onder): steeds +1. Na z begin je weer bij a.');
+   if(l===3)return ring(o,i=>3*i,i0,i=>-i,R(2,4),'Buitenste letters (boven): steeds +3. Binnenste letters (onder): steeds −1.');
+   if(l===4)return ring(o,i=>i*(i+1)/2,i0,i=>2*i,5,'Buitenste letters (boven): de sprong wordt telkens 1 groter (+1, +2, +3 …). Binnenste letters (onder): steeds +2.');
+   return ring(o,i=>i*(i+1)/2,i0,i=>-2*i,R(2,4),'Buitenste letters (boven): de sprong wordt telkens 1 groter (+1, +2, +3 …). Binnenste letters (onder): steeds −2.')}},
+ {id:'een',n:'Twee rijen in één reeks',g:l=>{const a=R(0,25),b=R(0,25);
+   const [fa,fb,wa,wb]=[[i=>a+i,i=>b+2*i,'+1','+2'],[i=>a+2*i,i=>b-i,'+2','−1'],[i=>a+3*i,i=>b-2*i,'+3','−2'],[i=>a+i*(i+1)/2,i=>b-i,'+1, +2, +3 enz.','−1'],[i=>a+i*(i+1)/2,i=>b-2**i,'+1, +2, +3 enz.','−1, −2, −4 enz.']][l-1];
+   const ix=N(8,i=>i%2?fb((i-1)/2):fa(i/2));return lrow(ix,l<=2?1:2,`Twee rijen door elkaar: plek 1, 3, 5, 7 gaan ${wa}; plek 2, 4, 6, 8 gaan ${wb}.`)}},
+ {id:'klok',n:'Klokken met letters',g:l=>timeClock(l)},
+];
+const TYPES={num:T_NUM,let:T_LET};
+/* =================== WOORDRELATIES =================== */
+const VERB={
+1:[['zus','broer','nicht','neef',['vader','moeder','oom','opa']],['koe','kalf','paard','veulen',['hengst','stal','lam','zadel']],['dag','nacht','zomer','winter',['lente','herfst','zon','warm']],['vinger','ring','oor','oorbel',['ketting','horloge','armband','hoed']],['kat','miauwen','eend','kwaken',['piepen','loeien','blaffen','hinniken']],['vogel','vliegen','vis','zwemmen',['water','vin','lopen','kruipen']],['oud','jong','groot','klein',['lang','dik','hoog','breed']],['oog','zien','neus','ruiken',['horen','proeven','snuiten','gezicht']],['koning','koningin','prins','prinses',['kasteel','kroon','ridder','troon']]],
+2:[['sollicitant','solliciteren','kok','koken',['werken','proeven','tafelen','eten']],['boter','zacht','steen','hard',['dik','groot','rots','kei']],['bakker','brood','slager','vlees',['mes','winkel','koe','toonbank']],['ijs','koud','vuur','heet',['rook','hout','vlam','brand']],['week','dag','jaar','maand',['eeuw','uur','seizoen','datum']],['pen','schrijven','schaar','knippen',['papier','lijmen','scherp','plakken']],['tand','tandarts','oog','oogarts',['bril','huisarts','zien','lens']],['schilder','penseel','timmerman','hamer',['hout','verf','huis','zaag']],['agent','politiebureau','brandweerman','kazerne',['brand','ladder','slang','sirene']]],
+3:[['politie','agent','leger','soldaat',['tank','oorlog','kazerne','wapen']],['hongerig','eten','dorstig','drinken',['water','glas','slapen','zweten']],['huis','dak','fles','dop',['glas','wijn','etiket','hals']],['rechter','rechtbank','dokter','ziekenhuis',['patiënt','zuster','recept','ambulance']],['diefstal','dief','moord','moordenaar',['slachtoffer','wapen','politie','gevangenis']],['leeuw','welp','hond','pup',['kat','poes','reu','teef']],['vierkant','kubus','cirkel','bol',['driehoek','rond','piramide','lijn']],['gaan','ging','lopen','liep',['loopt','gelopen','lopend','rende']],['schaap','kudde','vis','school',['zee','net','zwerm','vijver']]],
+4:[['schaars','overvloedig','zelden','vaak',['soms','weinig','later','nooit']],['kiezen','keuze','besluiten','besluit',['beslissen','vergadering','gekozen','besloten']],['groot','groter','goed','beter',['best','slecht','goedst','meer']],['ruiter','paard','bestuurder','auto',['zadel','rijbewijs','weg','stuur']],['letter','woord','noot','melodie',['muziek','piano','zingen','toon']],['voorganger','opvolger','gisteren','morgen',['vandaag','eergisteren','later','toekomst']],['bescheiden','arrogant','gul','gierig',['vrijgevig','rijk','geld','arm']],['zien','blind','horen','doof',['stom','oor','stil','luid']],['dirigent','orkest','regisseur','film',['acteur','camera','scenario','bioscoop']]],
+5:[['veteraan','nieuweling','expert','leek',['kenner','student','vakman','specialist']],['proloog','epiloog','voorwoord','nawoord',['inhoud','hoofdstuk','index','titel']],['anoniem','naam','kleurloos','kleur',['grijs','verf','wit','doorzichtig']],['cijfer','getal','letter','woord',['alfabet','zin','klinker','tekst']],['onzichtbaar','zien','onhoorbaar','horen',['stil','oor','geluid','fluisteren']],['ontkennen','bekennen','verbergen','onthullen',['zoeken','geheim','verstoppen','liegen']],['hoofdstuk','roman','akte','toneelstuk',['acteur','gordijn','publiek','podium']],['premier','kabinet','aanvoerder','team',['wedstrijd','trainer','sport','aanval']],['spreken','zwijgen','bewegen','stilstaan',['lopen','rennen','rust','vallen']]],
+};
+VERB[1].push(['man','vrouw','jongen','meisje',['kind','baby','zoon','tante']],['hond','puppy','kat','kitten',['muis','vis','kater','mand']],['warm','koud','licht','donker',['lamp','zon','helder','nacht']],['vis','water','vogel','lucht',['nest','veer','ei','vliegen']],['schoen','voet','handschoen','hand',['vinger','arm','sjaal','winter']],['boven','onder','links','rechts',['midden','voor','achter','naast']],['open','dicht','aan','uit',['knop','licht','stroom','in']],['eten','bord','drinken','glas',['water','vork','dorst','tafel']],['ochtend','avond','begin','einde',['start','midden','dag','tijd']],['wit','zwart','dag','nacht',['ochtend','zon','licht','grijs']],['schip','haven','vliegtuig','vliegveld',['piloot','vleugel','lucht','koffer']],['trein','spoor','auto','weg',['band','stuur','garage','benzine']],['bij','honing','koe','melk',['gras','boer','stier','wei']],['één','eerste','twee','tweede',['drie','dubbel','paar','derde']],['dik','dun','zwaar','licht',['groot','zacht','kilo','sterk']],['lente','zomer','herfst','winter',['najaar','sneeuw','koud','december']],['vader','zoon','moeder','dochter',['zus','oma','tante','baby']],['keuken','koken','badkamer','douchen',['bad','handdoek','zeep','slapen']],['hoed','hoofd','sok','voet',['schoen','been','teen','wol']],['klein','groot','kort','lang',['breed','hoog','dun','smal']],['leeuw','brullen','hond','blaffen',['miauwen','kwaken','loeien','hinniken']],['schaar','knippen','mes','snijden',['vork','scherp','koken','prikken']],['dokter','ziekenhuis','leraar','school',['les','leerling','bord','boek']],['sleutel','deur','wachtwoord','computer',['muis','scherm','toetsenbord','code']],['regen','paraplu','zon','zonnebril',['strand','wolk','warm','zomer']],['maandag','dinsdag','zaterdag','zondag',['vrijdag','weekend','week','maand']]);
+VERB[2].push(['rubber','elastisch','glas','breekbaar',['raam','doorzichtig','hard','rond']],['hout','timmerman','steen','metselaar',['muur','cement','kraan','huis']],['krant','journalist','boek','schrijver',['lezer','bibliotheek','bladzijde','uitgever']],['tuin','tuinman','schip','matroos',['zee','haven','anker','visser']],['piloot','vliegen','chauffeur','rijden',['auto','bus','stuur','tanken']],['ijzer','roesten','hout','rotten',['zagen','drijven','boom','plank']],['zaag','hout','schaar','papier',['knippen','potlood','lijm','pen']],['stoel','zitten','bed','liggen',['kamer','kussen','dekens','staan']],['dokter','patiënt','leraar','leerling',['school','les','klas','directeur']],['oven','bakken','koelkast','koelen',['melk','koud','keuken','vriezen']],['hand','handschoen','hoofd','muts',['haar','sjaal','oor','jas']],['brief','postbode','pizza','bezorger',['oven','kaas','bakker','restaurant']],['bloem','bloemist','medicijn','apotheker',['ziekte','pil','dokter','ziekenhuis']],['kip','hok','paard','stal',['wei','hooi','zadel','veulen']],['dief','gevangenis','zieke','ziekenhuis',['dokter','koorts','bed','medicijn']],['boek','lezen','lied','zingen',['muziek','zanger','tekst','radio']],['vliegtuig','piloot','trein','machinist',['conducteur','spoor','station','passagier']],['nest','vogel','web','spin',['vlieg','draad','insect','mier']],['soldaat','leger','voetballer','team',['bal','veld','scheidsrechter','doelpunt']],['sleutel','slot','knoop','knoopsgat',['jas','rits','draad','naald']],['schilderij','museum','dier','dierentuin',['kooi','olifant','bezoeker','park']],['water','kraan','stroom','stopcontact',['lamp','kabel','elektricien','licht']]);
+VERB[3].push(['architect','ontwerp','componist','compositie',['piano','orkest','muzikant','concert']],['leeuw','roofdier','koe','herkauwer',['gras','boer','melk','stal']],['politieagent','boete','rechter','vonnis',['rechtbank','advocaat','wet','getuige']],['rups','vlinder','kikkervisje','kikker',['vijver','eend','pad','slak']],['oogst','boer','vangst','visser',['net','jager','boot','vis']],['brand','brandweer','misdaad','politie',['dief','gevangenis','rechter','ambulance']],['minuut','seconde','meter','centimeter',['kilometer','liter','gram','lengte']],['kilo','gewicht','liter','inhoud',['water','fles','meter','lengte']],['school','onderwijs','ziekenhuis','zorg',['dokter','patiënt','bed','ambulance']],['ziek','gezond','schuldig','onschuldig',['straf','rechter','verdacht','dader']],['bevriezen','ijs','verdampen','stoom',['water','koken','wolk','hitte']],['bril','zien','gehoorapparaat','horen',['oor','geluid','doof','batterij']],['agent','uniform','rechter','toga',['hamer','rechtbank','pruik','vonnis']],['hart','bloed','pomp','water',['put','kraan','slang','druk']],['krant','dagelijks','maandblad','maandelijks',['wekelijks','tijdschrift','jaarlijks','lezen']],['schreeuwen','fluisteren','rennen','sluipen',['lopen','springen','wandelen','vallen']],['honger','voedsel','eenzaamheid','gezelschap',['stilte','verdriet','alleen','liefde']],['generaal','leger','kapitein','schip',['zee','matroos','haven','kompas']],['penseel','schilder','beitel','beeldhouwer',['steen','hamer','marmer','kunst']],['dorst','water','vermoeidheid','rust',['bed','energie','gapen','sport']],['kopen','verkopen','huren','verhuren',['lenen','betalen','huis','huurder']],['leeg','vol','arm','rijk',['geld','gierig','duur','bank']],['koffie','kopje','soep','kom',['lepel','zout','warm','groente']]);
+VERB[4].push(['symptoom','ziekte','aanwijzing','misdrijf',['rechercheur','bewijs','verhoor','straf']],['lopen','liep','zwemmen','zwom',['zwemt','gezwommen','zwemmer','zwembad']],['muis','muizen','kind','kinderen',['kindje','kinds','jeugd','ouders']],['zacht','zachter','veel','meer',['meest','weinig','minder','vaak']],['aanvaller','verdediger','verkoper','koper',['geld','winkel','prijs','handelaar']],['tevreden','ontevreden','zeker','onzeker',['twijfel','zeer','zekerheid','eerlijk']],['ingang','uitgang','vertrek','aankomst',['reis','station','afscheid','koffer']],['duizend','miljoen','gram','kilo',['ton','milligram','gewicht','pond']],['nooit','altijd','niemand','iedereen',['iemand','alle','sommigen','niets']],['voorzichtig','roekeloos','zuinig','verkwistend',['gierig','spaarzaam','rijk','arm']],['oorzaak','gevolg','zaaien','oogsten',['planten','water','zaad','boer']],['hand','pols','voet','enkel',['knie','hiel','teen','been']],['dief','buit','jager','prooi',['geweer','bos','hert','hond']],['woord','woordenboek','plaats','atlas',['reis','stad','land','route']],['eerlijk','leugen','trouw','verraad',['eed','vriendschap','liefde','geheim']],['heel','helft','helft','kwart',['derde','half','achtste','deel']],['spreken','taal','schrijven','schrift',['pen','brief','lezen','woord']],['wijs','dwaas','moedig','laf',['dapper','vrolijk','sterk','held']],['getuige','zien','afluisteraar','horen',['spion','geheim','oor','telefoon']],['hoofdstad','land','provinciehoofdstad','provincie',['gemeente','stad','regering','gouverneur']],['laag','hoogte','smal','breedte',['lengte','dikte','breed','diepte']],['gisteren','verleden','morgen','toekomst',['vandaag','heden','straks','tijd']]);
+VERB[5].push(['optimist','pessimist','vriend','vijand',['kennis','familie','collega','buurman']],['mineraal','geoloog','ster','astronoom',['telescoop','heelal','planeet','astroloog']],['vergeten','herinneren','verliezen','vinden',['zoeken','kwijt','missen','bewaren']],['tijdelijk','permanent','voorlopig','definitief',['snel','tijdens','kort','eerst']],['muzikant','partituur','acteur','script',['podium','kostuum','regisseur','applaus']],['aanklager','beschuldigen','advocaat','verdedigen',['rechtbank','pleidooi','cliënt','vonnis']],['schaars','duur','overvloedig','goedkoop',['veel','winkel','rijk','prijs']],['egoïstisch','zichzelf','altruïstisch','anderen',['geld','niemand','vrienden','zelf']],['vrijspraak','onschuldig','veroordeling','schuldig',['straf','gevangenis','rechter','vonnis']],['concurrent','markt','tegenstander','wedstrijd',['scheidsrechter','winnaar','sport','team']],['prooi','roofdier','slachtoffer','dader',['politie','misdaad','getuige','rechter']],['sceptisch','twijfelen','naïef','geloven',['weten','denken','hopen','vragen']],['verdediging','aanval','verbod','toestemming',['boete','regel','wet','straf']],['knop','bloem','pop','vlinder',['rups','cocon','vleugel','ei']],['plattegrond','gebouw','stamboom','familie',['voorouder','tak','naam','geschiedenis']],['thermometer','temperatuur','blaastest','alcoholgehalte',['agent','auto','boete','bestuurder']],['meerderheid','minderheid','maximum','minimum',['gemiddelde','grens','limiet','meer']],['spreker','toehoorder','schrijver','lezer',['boek','uitgever','auteur','pen']],['bron','monding','begin','einde',['start','midden','oorsprong','tijd']],['jury','oordeel','arbiter','beslissing',['wedstrijd','fluit','sport','speler']],['amateur','hobby','professional','beroep',['geld','talent','sport','diploma']]);
+const vPool={};
+function verbal(l){
+  if(!vPool[l]||!vPool[l].length)vPool[l]=shuffle(VERB[l]);
+  const [a,b,c,d,w]=vPool[l].pop();
+  return{view:'verb',a,b,c,ans:d,opts:shuffle([d,...w]),why:`${a} staat tot ${b} zoals ${c} staat tot ${d}.`};
+}
+
+/* =================== EXTRA: FIGUREN EN KLOKKEN =================== */
+function opts4(ans,pri,rest=[]){const m=new Map([[key(ans),ans]]);for(const c of[...pri,...shuffle(rest)])if(m.size<4&&c!==undefined&&key(c)!==key(ans))m.set(key(c),c);return shuffle([...m.values()])}
+const six=f=>N(6,f);
+const NAV='#102a4c',GOLD='#e8b04b';
+function shapeSvg(sh,fill,x=40,y=40,r=22){const st=`fill="${fill?NAV:'#fff'}" stroke="${NAV}" stroke-width="3"`;if(sh==='cirkel')return`<circle cx="${x}" cy="${y}" r="${r}" ${st}/>`;if(sh==='vierkant')return`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" ${st}/>`;return`<polygon points="${x},${y-r} ${x+r},${y+r*.8} ${x-r},${y+r*.8}" ${st}/>`}
+const box=`<rect x="8" y="8" width="64" height="64" fill="none" stroke="${NAV}" stroke-width="2"/>`;
+const CORN=[[24,24],[56,24],[56,56],[24,56]],MID=[[40,15],[65,40],[40,65],[15,40]];
+function fig(o){
+  let g='';
+  if(o.t==='arrow'){const c=o.f?GOLD:NAV;g=`<g transform="rotate(${o.v} 40 40)"><line x1="40" y1="64" x2="40" y2="24" stroke="${c}" stroke-width="6" stroke-linecap="round"/><polygon points="40,12 53,29 27,29" fill="${c}"/></g>`}
+  else if(o.t==='dots'){g=box;for(let i=0;i<o.v;i++)g+=`<circle cx="${18+(i%4)*15}" cy="${18+Math.floor(i/4)*15}" r="5" fill="${NAV}"/>`}
+  else if(o.t==='shape'){g=shapeSvg(o.sh,o.f);if(o.a!==undefined)g+=`<line x1="40" y1="27" x2="40" y2="53" stroke="${GOLD}" stroke-width="5" stroke-linecap="round" transform="rotate(${o.a} 40 40)"/>`}
+  else if(o.t==='poly'){const q=[];for(let i=0;i<o.v;i++){const a=-Math.PI/2+i*2*Math.PI/o.v;q.push(`${(40+27*Math.cos(a)).toFixed(1)},${(41+27*Math.sin(a)).toFixed(1)}`)}g=`<polygon points="${q.join(' ')}" fill="${o.f?NAV:'#fff'}" stroke="${NAV}" stroke-width="3"/>`}
+  else if(o.t==='pos'){g=box;const[x,y]=CORN[o.v];g+=`<circle cx="${x}" cy="${y}" r="10" fill="${o.f?NAV:GOLD}"/>`}
+  else if(o.t==='pos2'){g=box;const[x,y]=CORN[o.c];const[mx,my]=MID[o.s];g+=`<circle cx="${x}" cy="${y}" r="9" fill="${o.f?GOLD:NAV}"/><rect x="${mx-6}" y="${my-6}" width="12" height="12" fill="${GOLD}" stroke="${NAV}" stroke-width="2"/>`}
+  else if(o.t==='clock'){const t=((o.v%720)+720)%720,ha=t/720*360,ma=(t%60)/60*360;g=`<circle cx="40" cy="40" r="33" fill="#fff" stroke="${NAV}" stroke-width="3"/>`;for(let i=0;i<12;i++)g+=`<line x1="40" y1="${i%3?10:9}" x2="40" y2="${i%3?14:17}" stroke="${NAV}" stroke-width="${i%3?1.5:3}" transform="rotate(${i*30} 40 40)"/>`;g+=`<line x1="40" y1="40" x2="40" y2="22" stroke="${NAV}" stroke-width="5" stroke-linecap="round" transform="rotate(${ha} 40 40)"/><line x1="40" y1="40" x2="40" y2="13" stroke="${GOLD}" stroke-width="3" stroke-linecap="round" transform="rotate(${ma} 40 40)"/><circle cx="40" cy="40" r="3" fill="${NAV}"/>`}
+  return`<svg viewBox="0 0 80 80" role="img">${g}</svg>`;
+}
+function near(ans,all){const d=o=>Object.keys(o).filter(k=>o[k]!==ans[k]).length;return shuffle(all.filter(o=>key(o)!==key(ans))).sort((a,b)=>d(a)-d(b))}
+const m360=v=>((v%360)+360)%360,m4=v=>((v%4)+4)%4,SH=['cirkel','vierkant','driehoek'],draai=s=>s>0?'met de klok mee':'tegen de klok in';
+const FIG={
+1:[()=>{const o=shuffle(SH),at=i=>({t:'shape',sh:o[i%3],f:false});return{seq:six(at),c:[...SH.map(sh=>({t:'shape',sh,f:false})),{t:'shape',sh:o[2],f:true}],why:`De vormen herhalen zich: ${o.join(' → ')}.`}},
+   ()=>{const c0=R(1,3),at=i=>({t:'dots',v:c0+i}),a=c0+5;return{seq:six(at),c:[a-1,a+1,a+2,a-2].map(v=>({t:'dots',v})),why:`Er komt telkens 1 stip bij.`}},
+   ()=>{const s=pick([90,-90]),a0=pick([0,90,180,270]),at=i=>({t:'arrow',v:m360(a0+i*s)});return{seq:six(at),c:[0,90,180,270].map(v=>({t:'arrow',v})),why:`De pijl draait elke stap 90° ${draai(s)}.`}}],
+2:[()=>{const s=pick([45,-45,135]),a0=pick([0,45,90,180]),at=i=>({t:'arrow',v:m360(a0+i*s)});return{seq:six(at),c:[0,45,90,135,180,225,270,315].map(v=>({t:'arrow',v})),why:`De pijl draait elke stap ${Math.abs(s)}° ${draai(s)}.`}},
+   ()=>{const k=pick([2,3]),c0=k===3?1:R(1,2),at=i=>({t:'dots',v:c0+i*k}),a=c0+5*k;return{seq:six(at),c:[a-1,a+1,a-k,a+k-1,a-2].filter(v=>v>0&&v<=16).map(v=>({t:'dots',v})),why:`Er komen telkens ${k} stippen bij.`}},
+   ()=>{const o=shuffle(SH),f0=R(0,1),at=i=>({t:'shape',sh:o[i%3],f:(i+f0)%2===1}),all=[];for(const sh of SH)for(const f of[true,false])all.push({t:'shape',sh,f});return{seq:six(at),c:near(at(5),all),why:`De vorm herhaalt ${o.join(' → ')}, en gevuld/leeg wisselt elke stap.`}}],
+3:[()=>{const s=pick([90,-90]),a0=pick([0,90,180,270]),f0=R(0,1),at=i=>({t:'arrow',v:m360(a0+i*s),f:(i+f0)%2===1}),all=[];for(const v of[0,90,180,270])for(const f of[true,false])all.push({t:'arrow',v,f});return{seq:six(at),c:near(at(5),all),why:`De pijl draait 90° ${draai(s)} én wisselt van kleur.`}},
+   ()=>{const dir=pick([1,-1]),p0=R(0,3),f0=R(0,1),at=i=>({t:'pos',v:m4(p0+i*dir),f:(i+f0)%2===1}),all=[];for(let v=0;v<4;v++)for(const f of[true,false])all.push({t:'pos',v,f});return{seq:six(at),c:near(at(5),all),why:`Het bolletje schuift één hoek ${draai(dir)} en wisselt van kleur.`}},
+   ()=>{const at=i=>({t:'poly',v:3+i,f:false});return{seq:six(at),c:[7,9,10].map(v=>({t:'poly',v,f:false})).concat([{t:'poly',v:8,f:true}]),why:`Elke stap één hoek meer.`}}],
+4:[()=>{const a0=pick([0,90,180,270]),dir=pick([1,-1]),at=i=>({t:'arrow',v:m360(a0+dir*45*i*(i+1)/2)});return{seq:six(at),c:[0,45,90,135,180,225,270,315].map(v=>({t:'arrow',v})),why:`De pijl draait ${draai(dir)} en telkens 45° meer: 45°, 90°, 135°, 180°, dus nu 225°.`}},
+   ()=>{const c0=R(0,3),s0=R(0,3),at=i=>({t:'pos2',c:m4(c0+i),s:m4(s0-i),f:false}),all=[];for(let c=0;c<4;c++)for(let s=0;s<4;s++)all.push({t:'pos2',c,s,f:false});return{seq:six(at),c:near(at(5),all),why:`Het rondje gaat een hoek met de klok mee, het vierkantje een zijde tegen de klok in.`}},
+   ()=>{const at=i=>({t:'dots',v:1+i*(i+1)/2});return{seq:six(at),c:[15,17,13,12].map(v=>({t:'dots',v})),why:`+1, +2, +3, +4, dus nu +5.`}}],
+5:[()=>{const o=shuffle(SH),f0=R(0,1),s=pick([45,-45]),a0=pick([0,45,90,135]),at=i=>({t:'shape',sh:o[i%3],f:(i+f0)%2===1,a:((a0+i*s)%180+180)%180}),all=[];for(const sh of SH)for(const f of[true,false])for(const a of[0,45,90,135])all.push({t:'shape',sh,f,a});return{seq:six(at),c:near(at(5),all),why:`Drie regels: vorm ${o.join(' → ')}, gevuld/leeg wisselt, streepje draait 45° ${draai(s)}.`}},
+   ()=>{const c0=R(0,3),s0=R(0,3),f0=R(0,1),at=i=>({t:'pos2',c:m4(c0-i),s:m4(s0+2*i),f:(i+f0)%2===1}),all=[];for(let c=0;c<4;c++)for(let s=0;s<4;s++)for(const f of[true,false])all.push({t:'pos2',c,s,f});return{seq:six(at),c:near(at(5),all),why:`Rondje gaat een hoek tegen de klok in en wisselt van kleur; vierkantje springt naar de overkant.`}},
+   ()=>{const f0=R(0,1),at=i=>({t:'poly',v:3+i,f:(i+f0)%2===1}),all=[];for(const v of[7,8,9])for(const f of[true,false])all.push({t:'poly',v,f});return{seq:six(at),c:near(at(5),all),why:`Elke stap een hoek erbij én wisselen tussen gevuld en leeg.`}}],
+};
+/* ---------- klok: letters of cijfers rond een klok ---------- */
+function clockGen(kind,l){
+  for(;;){
+    const dir=l>=4?pick([-1,1]):1,step=l>=3&&Math.random()<.5?2:1,n=step===2?6:pick([6,7]);
+    let vals,rule;
+    if(kind==='l'){
+      const a=R(0,25);let ix;
+      if(l===1){const d=pick([1,2]);ix=N(n,i=>a+i*d);rule=`telkens ${d} letter${d>1?'s':''} verder`}
+      else if(l===2){const d=pick([3,-1,-2]);ix=N(n,i=>a+i*d);rule=`telkens ${Math.abs(d)} ${d<0?'terug':'verder'}`}
+      else if(l===3){const g=pick([1,-1]);ix=N(n,i=>a+g*i*(i+1)/2);rule=`de sprong wordt telkens 1 groter (${g>0?'vooruit':'terug'}): 1, 2, 3, 4 enzovoort`}
+      else if(l===4){const u=pick([3,4]),v=pick([1,2]);ix=[a];for(let i=1;i<n;i++)ix.push(ix[i-1]+(i%2?u:-v));rule=`om en om +${u} en −${v}`}
+      else{const d0=pick([2,3]);ix=[a];for(let i=1;i<n;i++)ix.push(ix[i-1]+(i%2?d0+((i-1)>>1):-(d0-1)));rule=`om en om vooruit en terug, en de sprong vooruit wordt telkens 1 groter`}
+      vals=ix.map(lt);
+    }else{
+      if(l===1){const a=R(1,20),d=R(2,9);vals=N(n,i=>a+i*d);rule=`steeds +${d}`}
+      else if(l===2){if(Math.random()<.5){const a=R(1,3);vals=N(n,i=>a*2**i);rule='steeds ×2'}else{const a=R(60,99),d=R(3,9);vals=N(n,i=>a-i*d);rule=`steeds −${d}`}}
+      else if(l===3){const a=R(1,10),d=R(1,3);vals=[a];for(let i=1;i<n;i++)vals.push(vals[i-1]+d+i-1);rule=`het verschil wordt telkens 1 groter: +${d}, +${d+1}, +${d+2} enzovoort`}
+      else if(l===4){const a=R(1,4),k=R(1,5);vals=[a];for(let i=1;i<n;i++)vals.push(i%2?vals[i-1]*2:vals[i-1]+k);rule=`om en om ×2 en +${k}`}
+      else{const a=R(1,4),b=R(1,5);vals=[a,b];for(let i=2;i<n;i++)vals.push(vals[i-1]+vals[i-2]);rule='elk getal is de som van de twee ervoor'}
+    }
+    const sp=R(0,11),pos=N(n,i=>((sp+dir*i*step)%12+12)%12);
+    const items=pos.slice(0,-1).map((p,i)=>({p,v:String(vals[i])})),mp=pos[n-1],ans=String(vals[n-1]);
+    if(kind==='n'&&+ans>999)continue;
+    return{view:'clock',kind,items,sp,mp,ans:[ans],why:`Begin bij de korte wijzer en lees ${dir>0?'met':'tegen'} de klok mee${step===2?', steeds één plek overslaan':''}: ${vals.slice(0,-1).join(', ')}. Regel: ${rule}. De lange wijzer wijst naar het antwoord: ${ans}.`};
+  }
+}
+/* ---------- tijdklokken: cijfers vervangen door letters ---------- */
+function timeClock(l){
+  const s=[1,1,-1,2,pick([3,-2])][l-1],k=l===1?-1:R(1,24);
+  const L=pos=>lt(k+s*pos);
+  const ps=shuffle(N(12,i=>i+1)).slice(0,6);
+  const cl=[[ps[0],ps[1]],[ps[2],ps[3]],[ps[4],ps[5]]];
+  const tm=([h,m])=>`${h}:${String(m%12*5).padStart(2,'0')}`;
+  const ans=[L(cl[2][0]),L(cl[2][1])];
+  const rule=l===1?'positie 1 = a, 2 = b, 3 = c … (gewoon de plek in het alfabet)':`positie 1 = ${L(1)}, 2 = ${L(2)}, 3 = ${L(3)} … (telkens ${Math.abs(s)} letter${Math.abs(s)>1?'s':''} ${s>0?'verder':'terug'} per uur)`;
+  return{view:'tclock',kind:'l',cl,letters:cl.slice(0,2).map(c=>c.map(L)),ans,why:`Klok 1 (${tm(cl[0])}) en klok 2 (${tm(cl[1])}) laten zien welke letter bij welke plek op de klok hoort: ${cl[0].concat(cl[1]).map(p=>`${p} = ${L(p)}`).join(', ')}. De regel: ${rule}. Klok 3 staat op ${tm(cl[2])}: korte wijzer op ${cl[2][0]} = ${ans[0]}, lange wijzer op ${cl[2][1]} = ${ans[1]}.`};
+}
+/* ---------- vakjes met twee getallen (boven/onder) ---------- */
+function domino(l){
+  for(;;){
+    let T,B,miss,why;const n=l>=5?5:4;
+    if(l<=2){const t0=R(20,45),dt=-R(3,9),b0=R(60,99),db=-R(10,25);T=N(n,i=>t0+i*dt);B=N(n,i=>b0+i*db);miss='b';why=`Boven en onder zijn twee aparte reeksen. Boven steeds ${dt}, onder steeds ${db}. ${B[n-2]} − ${-db} = ${B[n-1]}.`}
+    else if(l===3){const t0=R(2,9),dt=pick([2,3,4,-1]),k=R(2,4),c=R(-3,3);T=N(n,i=>t0+i*dt);B=T.map(t=>t*k+c);miss=pick(['b','tb']);why=`In elk vakje: onder = boven × ${k}${c?` ${pm(c)}`:''}. Boven gaat steeds ${pm(dt)}. Dus boven ${T[n-1]}, onder ${T[n-1]} × ${k}${c?` ${pm(c)}`:''} = ${B[n-1]}.`;if(miss==='b')why=`In elk vakje: onder = boven × ${k}${c?` ${pm(c)}`:''}. ${T[n-1]} × ${k}${c?` ${pm(c)}`:''} = ${B[n-1]}.`}
+    else if(l===4){const t0=R(20,40),dt=-R(3,9),k=pick([2,3]),c=R(-2,2);T=N(n,i=>t0+i*dt);B=[R(10,99),...T.slice(0,-1).map(t=>t*k+c)];miss='b';why=`Kruislings: onder in een vakje = boven in het vakje ervóór × ${k}${c?` ${pm(c)}`:''}. ${T[n-2]} × ${k}${c?` ${pm(c)}`:''} = ${B[n-1]}.`}
+    else{const k=R(2,6),m=R(3,9);T=[R(10,30)];B=[R(10,30)];for(let i=1;i<n;i++){T.push(B[i-1]-k);B.push(T[i-1]+m)}miss='tb';why=`Kruislings: boven = onder in het vorige vakje − ${k}; onder = boven in het vorige vakje + ${m}. Dus ${B[n-2]} − ${k} = ${T[n-1]} en ${T[n-2]} + ${m} = ${B[n-1]}.`}
+    if([...T,...B].some(v=>v<0||v>999))continue;
+    const ans=[];if(miss.includes('t'))ans.push(T[n-1]);if(miss.includes('b'))ans.push(B[n-1]);
+    return{view:'dom',T,B,miss,ans,why};
+  }
+}
+const fmt=t=>{t=((t%720)+720)%720;const h=Math.floor(t/60)||12;return`${h}:${String(t%60).padStart(2,'0')}`};
+const dur=m=>{const a=Math.abs(m),h=Math.floor(a/60),r=a%60;return(h?`${h} uur`:'')+(h&&r?' en ':'')+(r?`${r} min`:'')};
+const CLK={
+1:[()=>{const t0=R(0,11)*60;return[six(i=>t0+i*60),`Elke klok is 1 uur later.`]},()=>{const t0=R(0,23)*30;return[six(i=>t0+i*30),`Elke klok is een half uur later.`]}],
+2:[()=>{const d=pick([15,-30,90]),t0=R(0,47)*15;return[six(i=>t0+i*d),`Elke stap ${d>0?'+':'−'} ${dur(d)}.`]},()=>{const d=pick([20,40,-20]),t0=R(0,35)*20;return[six(i=>t0+i*d),`Elke stap ${d>0?'+':'−'} ${dur(d)}.`]}],
+3:[()=>{const d=pick([45,50,-45,75,-25,35]),t0=R(0,143)*5;return[six(i=>t0+i*d),`Elke stap ${d>0?'+':'−'} ${dur(d)}.`]},()=>{const d=pick([70,85,95,-70]),t0=R(0,143)*5;return[six(i=>t0+i*d),`Elke stap ${d>0?'+':'−'} ${dur(d)}.`]}],
+4:[()=>{const k=pick([5,10,15]),t0=R(0,143)*5;return[six(i=>t0+k*i*(i+1)/2),`Telkens meer: +${k}, +${2*k}, +${3*k}, +${4*k} min, dus nu +${dur(5*k)}.`]},()=>{const a=pick([60,90,120]),b=pick([-15,-30,-45]),t0=R(0,143)*5,s=[t0];for(let i=0;i<5;i++)s.push(s[i]+(i%2?b:a));return[s,`Om en om + ${dur(a)} en − ${dur(b)}.`]}],
+5:[()=>{const t0=R(0,143)*5;return[six(i=>t0+5*(2**i-1)),`De sprong verdubbelt: +5, +10, +20, +40 min, dus nu +1 uur en 20 min.`]},()=>{const a=pick([80,100,140]),b=pick([-25,-35,-50]),t0=R(0,143)*5,s=[t0];for(let i=0;i<5;i++)s.push(s[i]+(i%2?b:a));return[s,`Om en om + ${dur(a)} en − ${dur(b)}.`]}],
+};
+function clockQ(times,why){const ans={t:'clock',v:((times[5]%720)+720)%720};const d=[60,-60,15,-15,30,-30,5,-5,120,10,-10].map(x=>({t:'clock',v:((ans.v+x)%720+720)%720}));return{view:'fig',seq:times.slice(0,5).map(v=>({t:'clock',v:((v%720)+720)%720})),ans,opts:opts4(ans,shuffle(d.slice(0,6)),d.slice(6)),why:`${why} Het antwoord is ${fmt(ans.v)}.`}}
+
+/* =================== VRAAG MAKEN =================== */
+const SEC={num:'Cijferpatronen',let:'Letterpatronen',verb:'Woordrelaties',fig:'Figuurreeksen',clk:'Klokken met letters'};
+function make(type,l){
+  if(type==='num'||type==='let'){const f=st&&st.filter&&st.filter[type],list=TYPES[type].filter(t=>!f||!f.length||f.includes(t.id)),t=pick(list);return{type,tn:t.n,...t.g(l)}}
+  if(type==='verb')return{type,...verbal(l)};
+  if(type==='fig'){const r=pick(FIG[l])(),ans=r.seq[5];return{type,view:'fig',seq:r.seq.slice(0,5),ans,opts:opts4(ans,r.c),why:r.why}}
+  return{type,tn:'Klokken met letters',...timeClock(l)};
+}
+
+const typed=q=>['row','groups','dia','lrow','lcols','lring','clock','dom','tclock'].includes(q.view);
+const isL=q=>q.type==='let'||q.kind==='l';
+
+/* =================== WEERGAVE =================== */
+const CLOCK=`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#333" stroke-width="2"/><path d="M12 6v6l-4 3" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+const ALPHA=`<div class="alpha">${A.split('').map(c=>`<span>${c}</span>`).join('')}</div>`;
+function body(q,rv){
+  let k=0;
+  const slot=()=>rv?`<b class="fill">${esc(q.ans[k++])}</b>`:`<input class="in" data-k="${k++}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="${isL(q)?1:10}" aria-label="Antwoord ${k}">`;
+  const nc=v=>`<span class="nc">${v===null?slot():esc(v)}</span>`;
+  const lc=v=>`<span class="lc">${v===null?slot():esc(v)}</span>`;
+  if(q.view==='row')return`<div class="stage"><div class="nrow">${q.items.map(nc).join('')}${nc(null)}</div></div>`;
+  if(q.view==='groups')return`<div class="stage"><div class="groups">${q.gs.map((g,i)=>{const last=i===2;return`<div class="grp">${nc(g.a)}${nc(last&&q.miss==='c'?null:g.c)}<span class="nc e"></span>${nc(last&&q.miss==='b'?null:g.b)}</div>`}).join('')}</div></div>`;
+  if(q.view==='dia'){let h='';const put=(r,c,v)=>{h+=`<span class="nc" style="grid-row:${r+1};grid-column:${c+1}">${v===null?slot():v}</span>`};
+    put(0,3,q.top);for(let i=0;i<5;i++){const r=i+1,d=Math.abs(r-3);put(r,d,q.side==='l'&&i===q.pi?null:q.left[i]);put(r,6-d,q.side==='r'&&i===q.pi?null:q.right[i])}put(6,3,q.bot);
+    return`<div class="stage"><div class="dia">${h}</div></div>`}
+  if(q.view==='dom')return`<div class="stage"><div class="doms">${q.T.map((t,i)=>{const last=i===q.T.length-1;return`<div class="dom">${nc(last&&q.miss.includes('t')?null:t)}${nc(last&&q.miss.includes('b')?null:q.B[i])}</div>`}).join('')}</div></div>`;
+  if(q.view==='tclock'){
+    const C=90,xy=(p,r)=>{const a=-Math.PI/2+p*Math.PI/6;return[C+r*Math.cos(a),C+r*Math.sin(a)]};
+    const hand=(p,r,w)=>{const[x,y]=xy(p,r),[hx,hy]=xy(p,r+10),a=-Math.PI/2+p*Math.PI/6,px=Math.cos(a+Math.PI/2)*5,py=Math.sin(a+Math.PI/2)*5;return`<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#161616" stroke-width="${w}" stroke-linecap="round"/><polygon points="${hx.toFixed(1)},${hy.toFixed(1)} ${(x+px).toFixed(1)},${(y+py).toFixed(1)} ${(x-px).toFixed(1)},${(y-py).toFixed(1)}" fill="#161616"/>`};
+    const face=(c,lets,ansShow)=>{let g=`<circle cx="${C}" cy="${C}" r="56" fill="#fff" stroke="#161616" stroke-width="3"/>`;
+      for(let i=0;i<12;i++){const[x1,y1]=xy(i,49),[x2,y2]=xy(i,56);g+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#161616" stroke-width="${i%3?1.5:3}"/>`}
+      g+=hand(c[0],22,5)+hand(c[1],36,3)+`<circle cx="${C}" cy="${C}" r="4" fill="#161616"/>`;
+      const L=lets||ansShow;if(L)c.forEach((p,j)=>{const[x,y]=xy(p,74);g+=`<text x="${x.toFixed(1)}" y="${(y+7).toFixed(1)}" text-anchor="middle" font-size="21" font-weight="700" fill="${lets?'#161616':GOLD}" font-family="Roboto,Arial,sans-serif">${esc(L[j])}</text>`});
+      return`<svg class="tck" viewBox="0 0 180 180" role="img">${g}</svg>`};
+    return`<div class="stage"><div class="tclocks">
+      <div>${face(q.cl[0],q.letters[0])}<small>klok 1</small></div>
+      <div>${face(q.cl[1],q.letters[1])}<small>klok 2</small></div>
+      <div>${face(q.cl[2],null,rv?q.ans:null)}<small>klok 3</small>${rv?'':`<div class="cin"><span>kort</span>${lc(null)}<span>lang</span>${lc(null)}</div>`}</div>
+    </div></div>${ALPHA}`;
+  }
+  if(q.view==='clock'){
+    const C=130,xy=(p,r)=>{const a=-Math.PI/2+p*Math.PI/6;return[C+r*Math.cos(a),C+r*Math.sin(a)]};
+    const hand=(p,r,w,c)=>{const[x,y]=xy(p,r),[hx,hy]=xy(p,r+12),a=-Math.PI/2+p*Math.PI/6,px=Math.cos(a+Math.PI/2)*6,py=Math.sin(a+Math.PI/2)*6;return`<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${hx.toFixed(1)},${hy.toFixed(1)} ${(x+px).toFixed(1)},${(y+py).toFixed(1)} ${(x-px).toFixed(1)},${(y-py).toFixed(1)}" fill="${c}"/>`};
+    let g=`<circle cx="${C}" cy="${C}" r="82" fill="#fff" stroke="#161616" stroke-width="3"/>`;
+    for(let i=0;i<12;i++){const[x1,y1]=xy(i,74),[x2,y2]=xy(i,82);g+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#161616" stroke-width="${i%3?1.5:3}"/>`}
+    g+=hand(q.sp,36,6,'#161616')+hand(q.mp,58,3,'#161616')+`<circle cx="${C}" cy="${C}" r="5" fill="#161616"/>`;
+    for(const it of q.items){const[x,y]=xy(it.p,108);g+=`<text x="${x.toFixed(1)}" y="${(y+7).toFixed(1)}" text-anchor="middle" font-size="${it.v.length>2?17:20}" font-weight="600" fill="#161616" font-family="Roboto,Arial,sans-serif">${esc(it.v)}</text>`}
+    const[mx,my]=xy(q.mp,108);g+=`<rect x="${(mx-17).toFixed(1)}" y="${(my-15).toFixed(1)}" width="34" height="30" rx="3" fill="${rv?'#fff':'#fff6e5'}" stroke="${GOLD}" stroke-width="2"/><text x="${mx.toFixed(1)}" y="${(my+7).toFixed(1)}" text-anchor="middle" font-size="${rv&&q.ans[0].length>2?16:20}" font-weight="700" fill="${GOLD}" font-family="Roboto,Arial,sans-serif">${rv?esc(q.ans[0]):'?'}</text>`;
+    return`<div class="stage"><svg class="clk" viewBox="0 0 260 260" role="img">${g}</svg></div>${rv?'':`<div class="cin">Antwoord bij het vraagteken: ${isL(q)?lc(null):nc(null)}</div>`}${isL(q)?ALPHA:''}`;
+  }
+  if(q.view==='lrow')return`<div class="stage"><div class="lrow">${q.items.map(lc).join('')}${q.ans.map(()=>lc(null)).join('')}</div></div>${ALPHA}`;
+  if(q.view==='lcols')return`<div class="stage"><div class="lcols">${q.top.map((t,i)=>{const last=i===5;return`<div class="lcol">${lc(last&&q.miss.includes('t')?null:t)}${lc(last&&q.miss.includes('b')?null:q.bot[i])}</div>`}).join('')}</div></div>${ALPHA}`;
+  if(q.view==='lring'){const h=q.pairs.map((pr,i)=>{const a=-Math.PI/2+i*Math.PI/3,x=145+108*Math.cos(a),y=145+108*Math.sin(a);return`<div class="pair" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px">${i===q.mi?lc(null)+lc(null):lc(pr[0])+lc(pr[1])}</div>`}).join('');
+    return`<div class="stage"><div class="lring"><span class="dot"></span>${h}</div></div>${ALPHA}`}
+  if(q.view==='verb'){const sel=st&&!rv?st.sel:null;
+    return`<div class="vt"><div>${esc(q.a)}<hr>${esc(q.b)}</div><div>${esc(q.c)}<hr><span class="blank">${rv?`<b class="fill">${esc(q.ans)}</b>`:'&nbsp;'}</span></div></div>
+    <div class="vopts">${q.opts.map((o,j)=>{let c='';if(rv){if(o===q.ans)c='ok';else if(j===q.sel)c='bad'}else if(j===sel)c='sel';return`<button class="vo ${c}" data-j="${j}" ${rv?'disabled':''}>${esc(o)}</button>`}).join('')}</div>`}
+  /* fig / klok */
+  const sel=st&&!rv?st.sel:null;
+  return`<div class="figs">${q.seq.map(fig).join('')}${rv?fig(q.ans):'<div class="qbox">?</div>'}</div>
+   <div class="opts">${q.opts.map((o,j)=>{let c='';if(rv){if(key(o)===key(q.ans))c='ok';else if(j===q.sel)c='bad'}else if(j===sel)c='sel';return`<button class="opt ${c}" data-j="${j}" ${rv?'disabled':''}>${fig(o)}</button>`}).join('')}</div>`;
+}
+function inst(q){
+  if(q.type==='verb')return'Welk woord hoort in het lege vakje?<br>Maak uw keuze uit de woorden onderaan.';
+  if(q.view==='fig')return'Welke figuur komt hierna?';
+  if(q.view==='tclock')return'Op deze klokken zijn de cijfers vervangen door letters. Klok 1 en 2 tonen de tijd met de letters bij de wijzers. Typ de tijd van klok 3 in letters: eerst de korte wijzer, dan de lange.';
+  if(isL(q))return q.ans.length>1?'Typ de ontbrekende letters in.':'Typ de ontbrekende letter in.';
+  return q.ans.length>1?'Typ de ontbrekende cijfers in.':'Typ het ontbrekende cijfer in.';
+}
+function win(q,rv,timer){
+  return`<div class="tw"><p class="inst${q.type==='verb'?' c':''}">${inst(q)}</p>${timer?`<div class="tb">${CLOCK}<div class="tr"><i></i></div></div>`:''}${body(q,rv)}</div>`;
+}
+
+/* =================== TOETS =================== */
+let st=null,tick=null;
+const SEL={num:new Set(),let:new Set()};
+function home(){
+  clearInterval(tick);st=null;
+  status.innerHTML=`<span class="chip">Niveau 1 tot 5 of adaptief</span><span class="chip">Max ${LIMIT} sec per vraag</span><span class="chip">Nieuwe vragen elke ronde</span>`;
+  const lv=m=>`<div class="lvls"><button class="ad" data-m="${m}" data-l="a">Adaptief</button>${[1,2,3,4,5].map(l=>`<button data-m="${m}" data-l="${l}" aria-label="Niveau ${l}">${l}</button>`).join('')}</div>`;
+  const chips=m=>TYPES[m]?`<div class="types" data-m="${m}"><span>Type vraag:</span><button class="tp ${SEL[m].size?'':'on'}" data-t="">Alle typen</button>${TYPES[m].map(t=>`<button class="tp ${SEL[m].has(t.id)?'on':''}" data-t="${t.id}">${t.n}</button>`).join('')}</div>`:'';
+  const set=(m,t,d,cls='')=>`<div class="card set ${cls}"><div><b>${t}</b><span>${d}</span></div>${lv(m)}${chips(m)}</div>`;
+  app.innerHTML=`<div class="sets">
+   ${set('full','Volledige oefentoets (CCT)','Cijferpatronen, letterpatronen en woordrelaties door elkaar. 45 vragen, maximaal 50 minuten. Uitleg aan het eind.','main')}
+   ${set('num','Cijferpatronen','Alle 8 strategieën plus L-groepjes en vakjes boven/onder. Kies hieronder één of meer typen om gericht te oefenen. 30 vragen.')}
+   ${set('let','Letterpatronen','Alfabet, betekenis, twee rijen, zigzag, ringen en klokken met letters. Kies hieronder één of meer typen. 30 vragen.')}
+   ${set('verb','Woordrelaties','Welk woord hoort in het lege vakje? Kies uit vijf woorden. 30 vragen.')}
+  </div>
+  <p class="h2">Extra training (geen onderdeel van de CCT)</p>
+  <div class="sets">${set('fig','Figuurreeksen','Draaien, verschuiven, tellen, vormen.')}</div>
+  <div class="card tips" style="margin-top:16px"><b>Strategieën</b>
+   <ul>
+    <li><b>Cijfers:</b> kijk naar het verschil, dan naar het verschil van het verschil. Probeer ×/:, som van de twee vorige, twee rijen in één reeks, groepjes van twee, of spiegelen (73 ↔ 37). Bij een extreem groot getal: reken vanaf de kleine getallen aan het eind.</li>
+    <li><b>Letters:</b> zet letters om naar hun plek (a=1 … z=26) en gebruik de alfabetbalk. Na z begin je weer bij a. Denk ook aan betekenis: maanden (j f m a …), dagen (m d w d …), tellen (e t d v …) en muziek (d r m f …).</li>
+    <li><b>Klokken met letters:</b> schrijf bij klok 1 en 2 op welk cijfer (1–12) bij welke letter hoort, bijvoorbeeld 3 = c. Zoek de regel (gewoon a = 1, verschoven, achteruit of met sprongen van 2 of 3) en zet de wijzers van klok 3 om naar letters.</li>
+    <li><b>Vakjes met twee getallen:</b> kijk eerst of boven en onder elk een eigen reeks zijn, dan of onder uit boven volgt, en daarna kruislings (van boven in het ene vakje naar onder in het volgende).</li>
+    <li><b>Woorden:</b> maak een zin van het linker paar (“een kok kookt”) en zet het rechter woord in precies dezelfde zin.</li>
+    <li>Na 90 seconden telt de vraag als fout. Weet je het niet, vul dan op tijd iets in.</li>
+   </ul></div>
+  <p class="note">Dit is een oefentest in de stijl van de CCT, niet de officiële toets van de politie. De vragen, tijd en moeilijkheid kunnen afwijken.</p>`;
+  app.querySelectorAll('.lvls button').forEach(b=>b.onclick=()=>start(b.dataset.m,b.dataset.l));
+  app.querySelectorAll('.types').forEach(box=>{const m=box.dataset.m;box.querySelectorAll('.tp').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(!t)SEL[m].clear();else SEL[m].has(t)?SEL[m].delete(t):SEL[m].add(t);if(SEL[m].size===TYPES[m].length)SEL[m].clear();box.querySelectorAll('.tp').forEach(x=>x.classList.toggle('on',x.dataset.t?SEL[m].has(x.dataset.t):!SEL[m].size))})});
+}
+function start(m,l){
+  const order=m==='full'?N(45,i=>['num','let','verb'][i%3]):Array(30).fill(m);
+  const fixed=l==='a'?null:+l,s=fixed||1;
+  st={m,l,fixed,order,i:-1,lvl:{num:s,let:s,verb:s,fig:s,clk:s},hist:[],seen:new Set(),filter:m==='full'?null:{[m]:[...(SEL[m]||[])]},instant:m!=='full',end:m==='full'?Date.now()+50*60e3:null};
+  clearInterval(tick);tick=setInterval(timerTick,250);
+  advance();
+}
+function advance(){
+  st.i++;
+  if(st.i>=st.order.length)return results();
+  const t=st.order[st.i],l=st.lvl[t];
+  let q,sig,n=0;do{q=make(t,l);sig=key([q.view,q.items,q.gs,q.T,q.B,q.cl,q.top,q.bot,q.pairs,q.a,q.c,q.seq,q.left,q.top])}while(st.seen.has(sig)&&++n<40);st.seen.add(sig);
+  st.q={...q,level:l,start:Date.now()};st.sel=null;st.locked=false;
+  show();
+}
+const elapsed=()=>(Date.now()-st.q.start)/1000;
+const tleft=()=>{const g=Math.max(0,st.end-Date.now());return`${Math.floor(g/60000)}:${String(Math.floor(g/1000)%60).padStart(2,'0')}`};
+function timerTick(){
+  if(!st||!st.q)return;
+  if(st.end){const e=$('#total');if(e)e.textContent=`Totaal ${tleft()}`;if(Date.now()>=st.end)return results()}
+  if(st.locked)return;
+  const left=Math.max(0,LIMIT-elapsed()),tb=$('.tb');
+  if(tb){tb.querySelector('i').style.width=left/LIMIT*100+'%';tb.classList.toggle('low',left<=15)}
+  if(left<=0)commit(true);
+}
+const norm=v=>String(v).trim().toLowerCase().replace(/\s/g,'').replace('−','-').replace(',','.');
+function commit(timeout){
+  if(st.locked)return;
+  const q=st.q;
+  if(typed(q)){q.given=[...app.querySelectorAll('.in')].map(i=>i.value.trim());q.ok=!timeout&&q.ans.every((a,i)=>norm(q.given[i]||'')===norm(a));q.skip=q.given.every(v=>!v)}
+  else{q.sel=st.sel;q.ok=!timeout&&st.sel!==null&&key(q.opts[st.sel])===key(q.ans);q.skip=st.sel===null}
+  q.timeout=timeout;q.time=Math.min(LIMIT,elapsed());
+  st.hist.push(q);
+  if(!st.fixed)st.lvl[q.type]=q.ok?Math.min(5,q.level+1):Math.max(1,q.level-1);
+  st.locked=true;
+  if(st.instant)show();else advance();
+}
+function givenText(q){
+  if(q.timeout)return'Tijd voorbij.';
+  if(q.skip)return'Niet ingevuld.';
+  if(typed(q))return`Jouw antwoord: ${q.given.map(v=>esc(v||'–')).join(' ')}.`;
+  return q.view==='verb'?`Jouw keuze: ${esc(q.opts[q.sel])}.`:'';
+}
+function show(){
+  const q=st.q,L=st.locked;
+  status.innerHTML=`<span class="chip">Vraag ${st.i+1} van ${st.order.length}</span><span class="chip">${SEC[q.type]}${q.tn&&q.tn!==SEC[q.type]?' · '+q.tn:''} · niveau ${q.level}${st.fixed?' (vast)':' (adaptief)'}</span>${st.end?`<span class="chip" id="total">Totaal ${tleft()}</span>`:''}`;
+  const left=Math.max(0,LIMIT-elapsed());
+  app.innerHTML=`${win(q,L,!L)}
+   ${L?`<div class="fb">${q.ok?'<b class="g">Goed!</b>':'<b class="f">Fout.</b> '+givenText(q)} ${q.tn?`<b>${esc(q.tn)}.</b> `:''}${esc(q.why)}</div>`:''}
+   <div class="nav"><button class="btn2" id="stop">Stoppen</button>
+   <button class="btn" id="next">${L?(st.i===st.order.length-1?'Uitslag':'Volgende'):(st.instant?'Controleren':'Volgende')}</button></div>`;
+  const tb=$('.tb');if(tb){tb.querySelector('i').style.width=left/LIMIT*100+'%';tb.classList.toggle('low',left<=15)}
+  const ins=[...app.querySelectorAll('.in')];
+  ins.forEach((inp,i)=>{inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};if(q.type==='let')inp.oninput=()=>{if(inp.value&&ins[i+1])ins[i+1].focus()}});
+  if(ins[0])ins[0].focus({preventScroll:true});
+  app.querySelectorAll('.vo,.opt').forEach(b=>b.onclick=()=>{if(st.locked)return;st.sel=+b.dataset.j;const typedVals=null;show()});
+  $('#next').onclick=go;$('#stop').onclick=results;
+  if(L)$('#next').focus({preventScroll:true});
+}
+function go(){if(!st)return;if(st.locked)advance();else commit(false)}
+function results(){
+  clearInterval(tick);
+  const H=st?st.hist:[],tot=H.filter(q=>q.ok).length;
+  status.innerHTML=`<span class="chip">Klaar</span><span class="chip">${H.length} vragen gemaakt</span>`;
+  const types=[...new Set(H.map(q=>q.type))];
+  const secs=types.map(t=>{
+    const h=H.filter(q=>q.type===t),g=h.filter(q=>q.ok).length,last=h.slice(-4);
+    const reach=Math.round(last.reduce((s,q)=>s+q.level,0)/last.length);
+    const avg=Math.round(h.reduce((s,q)=>s+q.time,0)/h.length);
+    return`<div class="sec"><h3>${SEC[t]} · ${st.fixed?`vast niveau ${st.fixed}`:`uitgekomen op niveau ${reach} van 5`}</h3>
+     <p>${g} van ${h.length} goed · gemiddeld ${avg} sec per vraag</p>
+     <div class="steps">${h.map(q=>`<i class="${q.ok?'':'x'}" style="height:${q.level*20}%" title="Niveau ${q.level}"></i>`).join('')}</div>
+     <div class="legend">Elke balk is een vraag; de hoogte is het niveau. Groen goed, rood fout of te laat.</div></div>`}).join('');
+  const wrong=H.map((q,i)=>({q,i})).filter(x=>!x.q.ok);
+  app.innerHTML=`<div class="card"><p class="tag" style="color:var(--mut);margin:0 0 6px">Je score</p><p class="score">${tot} / ${H.length}</p>
+   ${st&&!st.fixed?'<p>Het niveau per onderdeel is het gemiddelde van je laatste vier vragen daar: ongeveer waar je plafond nu ligt.</p>':''}
+   ${secs||'<p>Nog geen vragen beantwoord.</p>'}
+   <div class="nav"><button class="btn2" id="home">Menu</button>${st?'<button class="btn" id="again">Nieuwe ronde</button>':''}</div></div>
+  ${wrong.length?`<div class="card" style="margin-top:16px"><b>Bekijk wat er misging</b>${wrong.map(({q,i})=>`<div class="rv"><small>Vraag ${i+1} · ${SEC[q.type]}${q.tn?' · '+esc(q.tn):''} · niveau ${q.level} · ${givenText(q)}</small>${win(q,true,false)}<p>${esc(q.why)}</p></div>`).join('')}</div>`:''}
+  <p class="note">De echte toets vergelijkt je score met een normgroep. Deze niveaus zeggen alleen iets over je eigen vooruitgang.</p>`;
+  const m=st&&st.m,l=st&&st.l;
+  $('#home').onclick=home;const a=$('#again');if(a)a.onclick=()=>start(m,l);
+  window.scrollTo(0,0);
+}
+home();
+}
+</script>
+</body>
+</html>
